@@ -22,6 +22,9 @@ import AboutPage from './pages/AboutPage';
 import ProjectsPage from './pages/ProjectsPage';
 import SkillsPage from './pages/SkillsPage';
 import ContactPage from './pages/ContactPage';
+import ClientsPage from './pages/ClientsPage';
+import LeadsPage from './pages/LeadsPage';
+import DemosPage from './pages/DemosPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 export default function App() {
@@ -62,14 +65,17 @@ export default function App() {
             <Route path="/work" element={<ProjectsPage />} />
             <Route path="/skills" element={<SkillsPage />} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route path="/clients" element={<ClientsPage />} />
+            <Route path="/leads" element={<LeadsPage />} />
+            <Route path="/demos" element={<DemosPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </main>
-        <Footer />
+        {pathname !== '/leads' && <Footer />}
 
-        <GhostMascot />
+        {pathname !== '/leads' && <GhostMascot />}
         <NoiseOverlay />
-        <FlowingRiver />
+        {pathname !== '/leads' && pathname !== '/demos' && <FlowingRiver />}
       </SmoothScroll>
     </ThemeProvider>
   );

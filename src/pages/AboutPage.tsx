@@ -20,7 +20,6 @@ import WorkflowSlider from '../components/WorkflowSlider';
 import SEO from '../components/SEO';
 
 import princeImg from '../assets/prince.png';
-import anshuImg from '../assets/ash.jpg';
 import visheshImg from '../assets/vishesh.jpeg';
 
 interface Developer {
@@ -54,24 +53,6 @@ const DEVELOPERS: Developer[] = [
     socials: {
       github: 'https://github.com/princemehra9024',
       linkedin: 'https://www.linkedin.com/in/prince-mehra-562681366/'
-    }
-  },
-  {
-    name: 'Anshu Nayak',
-    role: 'Backend Developer',
-    badge: 'BACKEND GENERAL',
-    img: anshuImg,
-    bio: 'Anshu architectures high-frequency servers, data structures, and secure server pipelines that withstand massive traffic loads. He translates complex requirements into bulletproof systems.',
-    color: 'from-emerald-500/20 to-teal-500/20 border-emerald-500/30',
-    accent: '#10B981',
-    tech: ['Node.js', 'Go', 'PostgreSQL', 'Redis', 'Docker', 'AWS'],
-    stats: [
-      { label: 'API Latency', value: '<45ms' },
-      { label: 'Uptime Standard', value: '99.99%' },
-      { label: 'Coffee : Code', value: '1 : 1' }
-    ],
-    socials: {
-      github: 'https://github.com/ChaosForCurio'
     }
   },
   {
@@ -389,7 +370,7 @@ function EngineerSection() {
       </div>
 
       {/* Cards with stair animation */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 auto-rows-fr">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 auto-rows-fr max-w-5xl mx-auto">
         {DEVELOPERS.map((dev, i) => (
           <div
             key={dev.name}

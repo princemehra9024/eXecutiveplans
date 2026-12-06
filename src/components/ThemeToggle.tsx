@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import { Sun, Moon } from 'lucide-react';
 import { useTheme } from './ThemeProvider';
 
@@ -12,9 +12,7 @@ export default function ThemeToggle() {
     if (isAnimating) return;
     if (btnRef.current) {
       const rect = btnRef.current.getBoundingClientRect();
-      const x = rect.left + rect.width / 2;
-      const y = rect.top + rect.height / 2;
-      toggleTheme(x, y);
+      toggleTheme(rect.left + rect.width / 2, rect.top + rect.height / 2);
     } else {
       toggleTheme(window.innerWidth / 2, window.innerHeight / 2);
     }
@@ -24,14 +22,14 @@ export default function ThemeToggle() {
     <motion.button
       ref={btnRef}
       onClick={handleClick}
-      disabled={isAnimating}
-      whileHover={{ scale: 1.1 }}
-      whileTap={{ scale: 0.9 }}
-      className="relative w-11 h-11 rounded-full flex items-center justify-center overflow-hidden border border-text/10 bg-text/5 backdrop-blur-md text-text cursor-pointer"
-      aria-label="Toggle Theme"
+      whileHover={{ scale: 1.08 }}
+      whileTap={{ scale: 0.92 }}
+      className="relative w-11 h-11 rounded-full flex items-center justify-center overflow-hidden border border-text/15 bg-text/5 backdrop-blur-md text-text cursor-pointer transition-transform"
+      aria-label={isDark ? 'Switch to Daylight Mode' : 'Switch to Dark Mode'}
+      title={isDark ? 'Switch to Light Mode (D)' : 'Switch to Dark Mode (D)'}
       style={{ isolation: 'isolate' }}
     >
-      {/* Rotating ring on hover */}
+      {/* Subtle conic hover halo */}
       <motion.div
         className="absolute inset-0 rounded-full"
         style={{
@@ -40,38 +38,18 @@ export default function ThemeToggle() {
             : 'conic-gradient(from 0deg, #6366f1, #8b5cf6, #6366f1)',
           opacity: 0,
         }}
-        whileHover={{ opacity: 0.15, rotate: 360 }}
+        whileHover={{ opacity: 0.18, rotate: 360 }}
         transition={{ rotate: { duration: 3, repeat: Infinity, ease: 'linear' } }}
       />
 
-      {/* Glow pulse when switching */}
-      <motion.div
-        className="absolute inset-0 rounded-full"
-        animate={isAnimating ? {
-          boxShadow: isDark
-            ? ['0 0 0px 0px rgba(250,204,21,0)', '0 0 20px 6px rgba(250,204,21,0.5)', '0 0 0px 0px rgba(250,204,21,0)']
-            : ['0 0 0px 0px rgba(99,102,241,0)', '0 0 20px 6px rgba(99,102,241,0.5)', '0 0 0px 0px rgba(99,102,241,0)'],
-        } : {}}
-        transition={{ duration: 0.7 }}
-      />
-
-      {/* Icon swap */}
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={theme}
-          initial={{ y: -20, opacity: 0, rotate: -90, scale: 0.5 }}
-          animate={{ y: 0, opacity: 1, rotate: 0, scale: 1 }}
-          exit={{ y: 20, opacity: 0, rotate: 90, scale: 0.5 }}
-          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-10"
-        >
-          {isDark ? (
-            <Sun className="w-4 h-4 text-amber-400" />
-          ) : (
-            <Moon className="w-4 h-4 text-indigo-500" />
-          )}
-        </motion.div>
-      </AnimatePresence>
+      {/* Synchronous Sun/Moon Icon for Crystal-Clear View Transition Snapshots */}
+      <span className="relative z-10 inline-flex items-center justify-center">
+        {isDark ? (
+          <Sun className="w-4 h-4 text-amber-400" />
+        ) : (
+          <Moon className="w-4 h-4 text-indigo-500" />
+        )}
+      </span>
     </motion.button>
   );
 }

@@ -4,6 +4,9 @@ import { BrowserRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import App from './App.tsx';
 import './index.css';
+import { initFirebaseAnalytics } from './lib/firebaseConfig';
+
+void initFirebaseAnalytics();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

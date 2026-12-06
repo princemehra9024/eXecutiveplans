@@ -23,6 +23,21 @@
   /* Fonts */
   --font-display: "Space Grotesk", "Syne", sans-serif;
   --font-body:    "Inter", "Outfit", sans-serif;
+
+  /* CRM & Showcase Palette (Atelier Daylight Mode) */
+  --crm-bg:               #F3F2EE;
+  --crm-surface:          #FFFFFF;
+  --crm-surface-elevated: #EAE7DF;
+  --crm-border:           #DDD9CE;
+  --crm-border-strong:    #C5C0B2;
+  --crm-text:             #101114;
+  --crm-muted:            #5B5E68;
+  --crm-accent:           #00A87E;
+  --crm-pending:          #D99B08;
+  --crm-recall:           #257BE8;
+  --crm-interested:       #00B889;
+  --crm-converted:        #8B5CF6;
+  --crm-cold:             #E11D48;
 }
 
 /* ─── DARK / SHADOW MODE (Black Cat) ────────────────────────────────────── */
@@ -42,6 +57,21 @@
   --color-text:             var(--text-primary);
   --color-text-muted:       var(--text-secondary);
   --color-border:           var(--border-color);
+
+  /* CRM Enterprise Palette (Deep Black Mode) */
+  --crm-bg:               #080808;
+  --crm-surface:          #111111;
+  --crm-surface-elevated: #161616;
+  --crm-border:           #262626;
+  --crm-border-strong:    #363636;
+  --crm-text:             #F5F5F5;
+  --crm-muted:            #929292;
+  --crm-accent:           #00D6A0;
+  --crm-pending:          #F5B51B;
+  --crm-recall:           #3995FF;
+  --crm-interested:       #00D6A0;
+  --crm-converted:        #A855F7;
+  --crm-cold:             #EF4444;
 }
 
 @theme {
@@ -161,8 +191,8 @@ body {
 }
 
 ::view-transition-new(root) {
-  clip-path: circle(0% at var(--theme-toggle-x, 50%) var(--theme-toggle-y, 50%));
-  animation: theme-circle-reveal 0.65s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  clip-path: circle(0px at var(--theme-toggle-x, 50%) var(--theme-toggle-y, 50%));
+  animation: theme-circle-reveal 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   z-index: 9999;
 }
 
@@ -172,15 +202,21 @@ body {
 
 @keyframes theme-circle-reveal {
   from {
-    clip-path: circle(0% at var(--theme-toggle-x, 50%) var(--theme-toggle-y, 50%));
+    clip-path: circle(0px at var(--theme-toggle-x, 50%) var(--theme-toggle-y, 50%));
   }
   to {
-    clip-path: circle(150% at var(--theme-toggle-x, 50%) var(--theme-toggle-y, 50%));
+    clip-path: circle(var(--theme-toggle-r, 150vmax) at var(--theme-toggle-x, 50%) var(--theme-toggle-y, 50%));
   }
 }
 
 html.theme-transitioning {
   pointer-events: none;
+}
+
+html.theme-capturing *,
+html.theme-capturing *::before,
+html.theme-capturing *::after {
+  transition: none !important;
 }
 
 /* ─── GLASSMORPHISM CARDS ────────────────────────────────────────────────── */
@@ -2642,4 +2678,12 @@ html.theme-transitioning {
   .wf2-nav-counter { display: none; }
   .wf2-nav { gap: 4px; }
   .wf2-nav-dot--active { width: 22px; }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Globe, Smartphone, BarChart3, Layers, Code2, Zap } from 'lucide-react';
+import { ArrowRight, Globe, Smartphone, BarChart3, MonitorPlay } from 'lucide-react';
 import { motion } from 'motion/react';
 
 const services = [
@@ -11,7 +11,9 @@ const services = [
     desc: "Fast, accessible, and stunning digital platforms built with Next.js, React, and WebGL. We build platforms that convert.",
     Icon: Globe,
     tools: ["React", "Next.js", "Three.js", "TailwindCSS"],
-    color: "#00C896"
+    color: "#00C896",
+    to: "/services/websites",
+    cta: "Explore Plans"
   },
   {
     id: "applications",
@@ -21,7 +23,9 @@ const services = [
     desc: "Complex, high-performance applications that your users will actually want to keep on their home screen.",
     Icon: Smartphone,
     tools: ["React Native", "Swift", "Kotlin", "Node.js"],
-    color: "#7C6FFF"
+    color: "#7C6FFF",
+    to: "/services/applications",
+    cta: "Explore Plans"
   },
   {
     id: "marketing",
@@ -31,7 +35,21 @@ const services = [
     desc: "Growth strategies tailored for the modern consumer. We don't just run ads, we engineer viral communities and SEO dominance.",
     Icon: BarChart3,
     tools: ["SEO", "Analytics", "CRO", "Content"],
-    color: "#FF6B35"
+    color: "#FF6B35",
+    to: "/services/marketing",
+    cta: "Explore Plans"
+  },
+  {
+    id: "demos",
+    num: "04",
+    title: "Website Demos",
+    subtitle: "Live Industry Showcase",
+    desc: "Explore live website demos across Hotels & Resorts, Healthcare, Real Estate, Restaurants, and E-Commerce before starting your build.",
+    Icon: MonitorPlay,
+    tools: ["Hotels", "Healthcare", "Real Estate", "E-Commerce"],
+    color: "#0EA5E9",
+    to: "/demos",
+    cta: "View Website Demos"
   }
 ];
 
@@ -58,20 +76,20 @@ export default function Services() {
       </div>
 
       {/* Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 xl:gap-6 relative z-10">
         {services.map((service, i) => {
           const { Icon } = service;
           return (
             <motion.div
-              key={i}
+              key={service.id}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.6, delay: i * 0.15 }}
+              transition={{ duration: 0.6, delay: i * 0.12 }}
             >
               <Link 
-                to={`/services/${service.id}`}
-                className="group flex flex-col h-full bg-card-bg rounded-3xl p-8 md:p-10 transition-all duration-500 hover:-translate-y-2 relative overflow-hidden"
+                to={service.to}
+                className="group flex flex-col h-full bg-card-bg rounded-3xl p-7 xl:p-8 transition-all duration-500 hover:-translate-y-2 relative overflow-hidden"
                 style={{ 
                   border: '1px solid var(--border-color)',
                   boxShadow: '0 4px 20px rgba(0,0,0,0.03)'
@@ -126,7 +144,7 @@ export default function Services() {
                     >
                       <ArrowRight className="w-4 h-4 transition-transform duration-500 group-hover:-rotate-45" />
                     </div>
-                    <span className="font-body text-xs font-bold uppercase tracking-widest text-text">Explore Plans</span>
+                    <span className="font-body text-xs font-bold uppercase tracking-widest text-text">{service.cta}</span>
                   </div>
                 </div>
               </Link>

@@ -17,6 +17,13 @@ export default defineConfig(({mode}) => {
       hmr: process.env.DISABLE_HMR !== 'true',
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
+      // Proxy /api/* to the Express API server running alongside Vite.
+      proxy: {
+        '/api': {
+          target: `http://localhost:${process.env.API_PORT ?? 3001}`,
+          changeOrigin: true,
+        },
+      },
     },
   };
 });

@@ -1,0 +1,34 @@
+{
+  "rules": {
+    "crm": {
+      "inquiries": {
+        ".read": "auth != null || now < 1799115708410",
+        ".indexOn": ["createdAt", "email"],
+        "$inquiryId": {
+          ".write": "!data.exists() || auth != null || now < 1799115708410",
+          ".validate": "newData.hasChildren(['name', 'email', 'message']) && newData.child('name').isString() && newData.child('email').isString() && newData.child('message').isString()"
+        }
+      },
+      "demos": {
+        ".read": true,
+        ".write": "auth != null || now < 1799115708410",
+        ".indexOn": ["createdAt", "updatedAt", "industry", "featured"],
+        "$demoId": {
+          ".validate": "newData.hasChildren(['id', 'title', 'industry', 'displayUrl']) && newData.child('id').isString() && newData.child('title').isString() && newData.child('title').val().length > 0 && newData.child('industry').isString() && newData.child('displayUrl').isString()"
+        }
+      },
+      "leads": {
+        ".read": "auth != null || now < 1799115708410",
+        ".write": "auth != null || now < 1799115708410",
+        ".indexOn": ["status", "priority", "createdAt", "updatedAt", "uploadedAt", "batchId", "source"],
+        "$leadId": {
+          ".validate": "newData.hasChildren(['id', 'name', 'status', 'createdAt', 'updatedAt']) && newData.child('id').isString() && newData.child('name').isString() && newData.child('name').val().length > 0 && (newData.child('status').val() == 'pending' || newData.child('status').val() == 'interested' || newData.child('status').val() == 'not_interested' || newData.child('status').val() == 'recall' || newData.child('status').val() == 'converted')"
+        }
+      },
+      "meta": {
+        ".read": "auth != null || now < 1799115708410",
+        ".write": "auth != null || now < 1799115708410"
+      }
+    }
+  }
+}

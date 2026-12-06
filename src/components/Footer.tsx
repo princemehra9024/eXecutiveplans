@@ -214,7 +214,7 @@ export default function Footer() {
             </p>
             <div className="hidden md:block w-px h-4" style={{ background: 'rgba(255,255,255,0.2)' }} />
             <p className="flex items-center gap-2 font-body text-[0.65rem] font-bold uppercase tracking-widest" style={{ color: 'var(--bg-primary)', opacity: 0.6 }}>
-              Developed by Vishesh Nagar
+              Developed by Prince Mehra & Vishesh Nagar
             </p>
           </div>
 

@@ -1,10 +1,8 @@
 import { useRef, useState, useEffect } from 'react';
 import { motion, useScroll, useTransform, AnimatePresence } from 'motion/react';
 import { ArrowUpRight, Globe, ExternalLink, X, Eye, ChevronDown } from 'lucide-react';
-
-import { projectsData as allProjects } from '../data/projectsData';
-
 import { Link } from 'react-router-dom';
+import { projectsData as allProjects } from '../data/projectsData';
 import SEO from '../components/SEO';
 
 const seoFaqs = [
@@ -25,6 +23,84 @@ const seoFaqs = [
     answer: "Yes, we offer flexible retainer packages for continuous improvement, security updates, and performance monitoring. Your digital presence is an ongoing investment, and we're here to ensure it scales seamlessly with your business."
   }
 ];
+
+/* ─── HERO SLIDER ────────────────────────────────────────────── */
+function HeroSlider() {
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentIndex(prev => (prev + 1) % allProjects.length);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="mt-8 flex flex-col items-start gap-5 pointer-events-auto">
+      {/* 4x4 box slider */}
+      <div className="relative w-44 h-44 md:w-56 md:h-56 rounded-2xl overflow-hidden group shadow-2xl" 
+           style={{ border: '1px solid rgba(255,255,255,0.1)', background: '#0a0a0a' }}>
+        <AnimatePresence mode="wait">
+          <motion.img
+            key={currentIndex}
+            src={allProjects[currentIndex].image}
+            alt="Project Showcase"
+            initial={{ opacity: 0, filter: 'blur(10px)', scale: 1.2 }}
+            animate={{ opacity: 1, filter: 'blur(0px)', scale: 1 }}
+            exit={{ opacity: 0, filter: 'blur(10px)', scale: 1.1 }}
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-[3s] ease-linear group-hover:scale-110"
+          />
+        </AnimatePresence>
+        <div className="absolute inset-0 z-10" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.2) 50%, transparent 100%)' }} />
+        
+        {/* Progress Bar */}
+        <div className="absolute top-0 left-0 right-0 h-1 bg-white/10 z-30">
+          <motion.div 
+            key={`progress-${currentIndex}`}
+            className="h-full bg-white/80"
+            initial={{ width: '0%' }}
+            animate={{ width: '100%' }}
+            transition={{ duration: 3, ease: 'linear' }}
+          />
+        </div>
+
+        <div className="absolute bottom-4 left-4 right-4 z-20 flex flex-col gap-1">
+          <motion.p 
+            key={`title-${currentIndex}`}
+            initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
+            className="text-white text-sm md:text-base font-bold truncate leading-tight" style={{ fontFamily: 'var(--font-display)' }}>
+            {allProjects[currentIndex].title}
+          </motion.p>
+          <motion.p 
+            key={`cat-${currentIndex}`}
+            initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
+            className="text-white/50 text-[10px] md:text-xs uppercase tracking-[0.2em] font-semibold">
+            {allProjects[currentIndex].category.split('·')[0]}
+          </motion.p>
+        </div>
+        <div className="absolute top-4 right-4 z-20">
+            <span className="flex h-2.5 w-2.5 relative">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ background: allProjects[currentIndex].accent }}></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5" style={{ background: allProjects[currentIndex].accent }}></span>
+            </span>
+        </div>
+      </div>
+      
+      <Link
+        to="/clients"
+        className="group/btn relative overflow-hidden rounded-full inline-flex items-center gap-3 font-body font-bold uppercase tracking-[0.15em] text-[0.65rem] md:text-xs transition-all text-white backdrop-blur-md"
+        style={{ padding: '0.8rem 1.5rem', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}
+      >
+        <span className="absolute inset-0 w-full h-full bg-white/10 -translate-x-full group-hover/btn:translate-x-0 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" />
+        <span className="relative z-10 flex items-center gap-2">
+          View All Partners <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1" />
+        </span>
+      </Link>
+    </div>
+  );
+}
+
 
 /* ─── FULLSCREEN MODAL ───────────────────────────────────────────── */
 function ProjectModal({ project, onClose }: { project: typeof allProjects[0]; onClose: () => void }) {
@@ -378,6 +454,8 @@ export default function ProjectsPage() {
                       style={{ fontSize: '0.58rem', color: 'var(--text-primary)', WebkitTextStroke: '0px' }}>
                   Scroll to explore <div className="w-4 h-[1px] bg-current" />
                 </span>
+                
+                <HeroSlider />
               </motion.div>
             </div>
           </h1>

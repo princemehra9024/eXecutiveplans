@@ -2,38 +2,130 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowUpRight, Mail, MapPin, Send, Sparkles, MessageCircle } from 'lucide-react';
 import SEO from '../components/SEO';
+import { saveContactInquiryFirestore } from '../utils/firestoreService';
+import { saveContactInquiryRtdb } from '../utils/rtdbService';
 
 export default function ContactPage() {
-  const [formState, setFormState] = useState<'idle' | 'submitting' | 'success'>('idle');
+  const [formState, setFormState] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [errorMsg, setErrorMsg] = useState('');
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFormState('submitting');
-    
-    const formData = new FormData(e.currentTarget);
-    formData.append("access_key", "YOUR_ACCESS_KEY_HERE"); // TODO: Replace with your Web3Forms access key
+    setErrorMsg('');
+
+    const form = e.currentTarget;
+    const data = {
+      name:    (form.elements.namedItem('name')    as HTMLInputElement).value.trim(),
+      email:   (form.elements.namedItem('email')   as HTMLInputElement).value.trim(),
+      message: (form.elements.namedItem('message') as HTMLTextAreaElement).value.trim(),
+      // honeypot — stays empty for real users, bots fill it and get silently dropped
+      company: (form.elements.namedItem('company') as HTMLInputElement).value,
+      // extra context bundled into the message
+      org:     (form.elements.namedItem('org')     as HTMLInputElement).value.trim(),
+      budget:  (form.elements.namedItem('budget')  as HTMLSelectElement).value,
+    };
+
+    // Build a richer message body that includes company / budget context
+    const fullMessage = [
+      data.message,
+      data.org    ? `\nCompany / Agency: ${data.org}`  : '',
+      data.budget ? `\nBudget range: ${data.budget}`   : '',
+    ].join('');
 
     try {
-      const response = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        body: formData
-      });
-      
-      const data = await response.json();
-      
-      if (data.success) {
-        setFormState('success');
-        e.currentTarget.reset();
-        setTimeout(() => setFormState('idle'), 3000);
-      } else {
-        console.error("Form submission failed", data);
-        setFormState('idle');
-        alert("Failed to send message. Please try again later.");
+      let apiHandled = false;
+      let savedIds: { inquiryId?: string; leadId?: string } = {};
+
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name:    data.name,
+            email:   data.email,
+            message: fullMessage,
+            company: data.company, // honeypot
+            org:     data.org,
+            budget:  data.budget,
+          }),
+        });
+
+        const contentType = res.headers.get('content-type') || '';
+        const json = contentType.includes('application/json') ? await res.json() : null;
+
+        if (res.ok && json?.ok) {
+          apiHandled = true;
+          savedIds = { inquiryId: json.inquiryId, leadId: json.leadId };
+        } else if (res.status !== 404 && res.status !== 405 && res.status !== 502 && res.status !== 503) {
+          throw new Error(json?.error || 'Unexpected error');
+        }
+      } catch (networkOrHttpErr) {
+        if (networkOrHttpErr instanceof Error && !(networkOrHttpErr instanceof TypeError)) {
+          throw networkOrHttpErr;
+        }
       }
-    } catch (error) {
-      console.error(error);
-      setFormState('idle');
-      alert("An error occurred. Please try again.");
+
+      if (apiHandled) {
+        void saveContactInquiryFirestore({
+          name: data.name,
+          email: data.email,
+          org: data.org,
+          budget: data.budget,
+          message: fullMessage
+        });
+        void saveContactInquiryRtdb({
+          inquiryId: savedIds.inquiryId,
+          leadId: savedIds.leadId,
+          name: data.name,
+          email: data.email,
+          org: data.org,
+          budget: data.budget,
+          message: fullMessage
+        });
+        setFormState('success');
+        form.reset();
+        setTimeout(() => setFormState('idle'), 4000);
+        return;
+      }
+
+      // Static hosting fallback: persist directly to Firebase Realtime Database + Firestore
+      if (data.company) {
+        setFormState('success');
+        form.reset();
+        setTimeout(() => setFormState('idle'), 4000);
+        return;
+      }
+
+      const [rtdbRes, firestoreSaved] = await Promise.all([
+        saveContactInquiryRtdb({
+          name: data.name,
+          email: data.email,
+          org: data.org,
+          budget: data.budget,
+          message: fullMessage
+        }),
+        saveContactInquiryFirestore({
+          name: data.name,
+          email: data.email,
+          org: data.org,
+          budget: data.budget,
+          message: fullMessage
+        })
+      ]);
+
+      if (rtdbRes.state === 'connected' || firestoreSaved) {
+        setFormState('success');
+        form.reset();
+        setTimeout(() => setFormState('idle'), 4000);
+      } else {
+        throw new Error('Could not reach backend API or Firebase Realtime Database.');
+      }
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Something went wrong. Please try again.';
+      setErrorMsg(message);
+      setFormState('error');
+      setTimeout(() => setFormState('idle'), 5000);
     }
   };
 
@@ -182,10 +274,22 @@ export default function ContactPage() {
             {/* Subtle Inner Glow */}
             <div className="absolute -top-32 -right-32 w-64 h-64 bg-brand/10 rounded-full blur-[80px] pointer-events-none" />
             
+            {/* ── Honeypot — hidden from real users, traps bots ── */}
+            <input
+              type="text"
+              name="company"
+              defaultValue=""
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              style={{ display: 'none' }}
+            />
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
               <div className="flex flex-col gap-2">
-                <label className="font-body text-xs font-bold uppercase tracking-widest text-text-muted ml-2">Name</label>
+                <label htmlFor="contact-name" className="font-body text-xs font-bold uppercase tracking-widest text-text-muted ml-2">Name</label>
                 <input 
+                  id="contact-name"
                   type="text" 
                   name="name"
                   required
@@ -194,8 +298,9 @@ export default function ContactPage() {
                 />
               </div>
               <div className="flex flex-col gap-2">
-                <label className="font-body text-xs font-bold uppercase tracking-widest text-text-muted ml-2">Email</label>
+                <label htmlFor="contact-email" className="font-body text-xs font-bold uppercase tracking-widest text-text-muted ml-2">Email</label>
                 <input 
+                  id="contact-email"
                   type="email" 
                   name="email"
                   required
@@ -207,28 +312,31 @@ export default function ContactPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
               <div className="flex flex-col gap-2">
-                <label className="font-body text-xs font-bold uppercase tracking-widest text-text-muted ml-2">Company</label>
+                {/* "org" is the real company field — visible to users */}
+                <label htmlFor="contact-org" className="font-body text-xs font-bold uppercase tracking-widest text-text-muted ml-2">Company</label>
                 <input 
+                  id="contact-org"
                   type="text" 
-                  name="company"
+                  name="org"
                   placeholder="Your Agency / Startup" 
                   className="bg-bg/50 border border-border/60 rounded-2xl px-6 py-4 font-body text-text outline-none focus:border-brand/60 focus:bg-brand/5 transition-all w-full"
                 />
               </div>
               <div className="flex flex-col gap-2">
-                <label className="font-body text-xs font-bold uppercase tracking-widest text-text-muted ml-2">Budget</label>
-                <select name="budget" defaultValue="" className="bg-bg/50 border border-border/60 rounded-2xl px-6 py-4 font-body text-text outline-none focus:border-brand/60 focus:bg-brand/5 transition-all w-full appearance-none">
+                <label htmlFor="contact-budget" className="font-body text-xs font-bold uppercase tracking-widest text-text-muted ml-2">Budget</label>
+                <select id="contact-budget" name="budget" defaultValue="" className="bg-bg/50 border border-border/60 rounded-2xl px-6 py-4 font-body text-text outline-none focus:border-brand/60 focus:bg-brand/5 transition-all w-full appearance-none">
                   <option value="" disabled>Select a range</option>
-                  <option value="15k">$15k - $25k</option>
-                  <option value="25k">$25k - $50k</option>
-                  <option value="50k">$50k+</option>
+                  <option value="$15k - $25k">$15k - $25k</option>
+                  <option value="$25k - $50k">$25k - $50k</option>
+                  <option value="$50k+">$50k+</option>
                 </select>
               </div>
             </div>
 
             <div className="flex flex-col gap-2 mb-10">
-              <label className="font-body text-xs font-bold uppercase tracking-widest text-text-muted ml-2">Project Details</label>
+              <label htmlFor="contact-message" className="font-body text-xs font-bold uppercase tracking-widest text-text-muted ml-2">Project Details</label>
               <textarea 
+                id="contact-message"
                 name="message"
                 required
                 rows={5}
@@ -237,17 +345,29 @@ export default function ContactPage() {
               />
             </div>
 
+            {/* Error feedback */}
+            {formState === 'error' && (
+              <motion.p
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mb-6 text-center font-body text-sm text-red-400"
+              >
+                ⚠ {errorMsg || 'Something went wrong. Please try again.'}
+              </motion.p>
+            )}
+
             <button 
               type="submit" 
-              disabled={formState !== 'idle'}
+              disabled={formState === 'submitting'}
               className="group relative w-full overflow-hidden rounded-full py-5 font-body font-bold uppercase tracking-[0.2em] text-sm flex items-center justify-center gap-3 transition-transform duration-300 hover:scale-[1.02] active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed"
               style={{ background: 'var(--color-brand)', color: 'var(--color-brand-foreground)' }}
             >
               <span className="absolute inset-0 bg-white/20 -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-out" />
               <span className="relative z-10 flex items-center gap-2">
-                {formState === 'idle' && <>Submit Request <Send className="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" /></>}
-                {formState === 'submitting' && 'Sending...'}
-                {formState === 'success' && 'Request Received!'}
+                {formState === 'idle'       && <>Submit Request <Send className="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" /></>}
+                {formState === 'submitting' && 'Sending…'}
+                {formState === 'success'    && '✓ Request Received!'}
+                {formState === 'error'      && <>Try Again <Send className="w-4 h-4" /></>}
               </span>
             </button>
           </form>
